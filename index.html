@@ -1,0 +1,1678 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AEGAS ENT242 Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Fira+Sans:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f7f3e9;
+        --paper-2: #fffbf1;
+        --ink: #15201d;
+        --muted: #52605b;
+        --faint: #7f8a85;
+        --line: rgba(21, 32, 29, 0.16);
+        --line-strong: rgba(21, 32, 29, 0.34);
+        --green: #167055;
+        --green-soft: #e5f2e9;
+        --clay: #b95d35;
+        --clay-soft: #f8e8dd;
+        --blue: #316f88;
+        --blue-soft: #e4eff3;
+        --plum: #675384;
+        --plum-soft: #eee9f4;
+        --amber: #c99024;
+        --amber-soft: #faefd4;
+        --red: #a9383f;
+        --red-soft: #f5e2e3;
+        --shadow: 0 10px 26px rgba(47, 39, 24, 0.09);
+        --sans: "Fira Sans", "Avenir Next", system-ui, sans-serif;
+        --mono: "Fira Code", "SFMono-Regular", Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          linear-gradient(rgba(21, 32, 29, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(21, 32, 29, 0.05) 1px, transparent 1px),
+          radial-gradient(
+            circle at 14% 12%,
+            rgba(22, 112, 85, 0.11),
+            transparent 33rem
+          ),
+          radial-gradient(
+            circle at 86% 76%,
+            rgba(185, 93, 53, 0.11),
+            transparent 33rem
+          ),
+          var(--paper);
+        background-size:
+          42px 42px,
+          42px 42px,
+          auto,
+          auto,
+          auto;
+        color: var(--ink);
+        font-family: var(--sans);
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        border: 18px solid rgba(255, 251, 241, 0.48);
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .deck {
+        width: 100%;
+      }
+
+      .slide {
+        position: relative;
+        width: min(1600px, 100vw);
+        height: min(900px, 100vh);
+        min-height: 720px;
+        margin: 0 auto;
+        padding: 24px 38px 20px;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 16px;
+        scroll-snap-align: start;
+        overflow: hidden;
+        border-inline: 1px solid var(--line);
+      }
+
+      .slide::before {
+        content: "";
+        position: absolute;
+        inset: 18px;
+        border: 1px solid rgba(21, 32, 29, 0.08);
+        pointer-events: none;
+      }
+
+      .slide > * {
+        min-width: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .top {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        gap: 12px;
+      }
+
+      .kicker {
+        color: var(--green);
+        font: 700 1.2rem/1 var(--mono);
+      }
+
+      h1 {
+        max-width: 1180px;
+        font: 900 clamp(4.2rem, 7vw, 6.4rem) / 0.9 var(--sans);
+        letter-spacing: 0;
+      }
+
+      h2 {
+        max-width: 1240px;
+        font: 900 clamp(3rem, 5vw, 4.2rem) / 0.95 var(--sans);
+        letter-spacing: 0;
+      }
+
+      h3 {
+        font: 800 1.7rem/1.05 var(--sans);
+      }
+
+      .subtitle {
+        max-width: 1080px;
+        color: var(--muted);
+        font-size: 1.62rem;
+        line-height: 1.24;
+      }
+
+      .page-no {
+        position: absolute;
+        top: 30px;
+        right: 46px;
+        color: var(--muted);
+        font: 700 1.25rem/1 var(--mono);
+      }
+
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        color: var(--muted);
+        font: 700 1rem/1.15 var(--mono);
+      }
+
+      .rail {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+
+      .rail span {
+        width: 42px;
+        height: 4px;
+        background: rgba(21, 32, 29, 0.15);
+      }
+
+      .rail span.active {
+        background: var(--green);
+      }
+
+      .nav {
+        position: fixed;
+        right: 24px;
+        top: 50%;
+        z-index: 6;
+        display: grid;
+        gap: 10px;
+        transform: translateY(-50%);
+      }
+
+      .nav a {
+        width: 12px;
+        height: 12px;
+        border: 1px solid rgba(21, 32, 29, 0.38);
+        background: rgba(255, 251, 241, 0.9);
+      }
+
+      .nav a.current {
+        background: var(--green);
+        border-color: var(--green);
+      }
+
+      .panel {
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 251, 241, 0.9);
+        box-shadow: var(--shadow);
+      }
+
+      .cover-layout {
+        display: grid;
+        grid-template-columns: 0.72fr 1.28fr;
+        gap: 24px;
+        min-height: 0;
+        align-items: stretch;
+      }
+
+      .cover-card {
+        display: grid;
+        align-content: center;
+        gap: 16px;
+        padding: 22px 28px;
+      }
+
+      .mark {
+        width: 120px;
+        height: 120px;
+        display: grid;
+        place-items: center;
+        border: 3px solid var(--ink);
+        background: var(--paper-2);
+        box-shadow: 13px 13px 0 rgba(22, 112, 85, 0.16);
+        font: 900 1.62rem/1 var(--mono);
+      }
+
+      .cover-facts {
+        display: grid;
+        gap: 8px;
+        font: 800 1.04rem/1.12 var(--sans);
+      }
+
+      .cover-facts span {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        padding-block: 7px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cover-facts b {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.9rem;
+      }
+
+      .system-map {
+        padding: 14px 18px 10px;
+        display: grid;
+        align-content: center;
+        min-height: 0;
+      }
+
+      .system-map > svg {
+        width: 100%;
+        height: 274px;
+      }
+
+      .team-strip {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .team-strip div {
+        min-height: 54px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        background: rgba(247, 243, 233, 0.76);
+        font: 800 0.9rem/1.02 var(--sans);
+      }
+
+      .team-strip span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font: 700 0.68rem/1.05 var(--mono);
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr 1fr;
+        gap: 20px;
+        min-height: 0;
+        align-items: stretch;
+      }
+
+      .metric-card {
+        padding: 28px;
+        display: grid;
+        align-content: space-between;
+        gap: 16px;
+        min-height: 0;
+      }
+
+      .metric-card strong {
+        font: 900 4.4rem/0.9 var(--sans);
+      }
+
+      .metric-card p,
+      .mini-note p,
+      .strip-card p {
+        color: var(--muted);
+        font-size: 1.5rem;
+        line-height: 1.22;
+      }
+
+      .center-figure {
+        padding: 24px;
+        display: grid;
+        place-items: center;
+      }
+
+      .journey-map {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0;
+        min-height: 0;
+        border: 1px solid var(--line-strong);
+        background: var(--paper-2);
+      }
+
+      .journey-stage {
+        position: relative;
+        display: grid;
+        grid-template-rows: 86px 1fr 90px;
+        gap: 12px;
+        padding: 22px 18px;
+        border-right: 1px solid var(--line);
+        overflow: hidden;
+      }
+
+      .journey-stage:last-child {
+        border-right: 0;
+      }
+
+      .journey-stage::before {
+        content: attr(data-step);
+        color: rgba(21, 32, 29, 0.08);
+        font: 900 6rem/1 var(--sans);
+        position: absolute;
+        right: 12px;
+        top: 6px;
+      }
+
+      .journey-stage h3 {
+        align-self: end;
+        position: relative;
+        z-index: 1;
+      }
+
+      .journey-stage p {
+        position: relative;
+        z-index: 1;
+        color: var(--muted);
+        font-size: 1.38rem;
+        line-height: 1.22;
+      }
+
+      .emotion {
+        align-self: end;
+        height: 62px;
+        display: grid;
+        place-items: center;
+        background: var(--green-soft);
+        border: 1px solid rgba(22, 112, 85, 0.3);
+        color: var(--green);
+        font: 800 1.1rem/1 var(--mono);
+      }
+
+      .split-visual {
+        display: grid;
+        grid-template-columns: 1.16fr 0.84fr;
+        gap: 22px;
+        min-height: 0;
+      }
+
+      .stack-list {
+        display: grid;
+        gap: 14px;
+        min-height: 0;
+      }
+
+      .strip-card {
+        padding: 20px 22px;
+        border-left: 8px solid var(--green);
+        background: rgba(255, 251, 241, 0.92);
+        border-top: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .strip-card h3 {
+        margin-bottom: 8px;
+      }
+
+      .strip-card.clay {
+        border-left-color: var(--clay);
+      }
+
+      .strip-card.blue {
+        border-left-color: var(--blue);
+      }
+
+      .strip-card.plum {
+        border-left-color: var(--plum);
+      }
+
+      .experience-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        min-height: 0;
+      }
+
+      .experience-flow {
+        padding: 24px;
+        min-height: 0;
+      }
+
+      .mini-note {
+        padding: 24px;
+      }
+
+      .mini-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .mini-note strong {
+        display: block;
+        margin-bottom: 10px;
+        font: 900 2rem/1 var(--sans);
+      }
+
+      .vpc {
+        display: grid;
+        grid-template-columns: 1fr 210px 1fr;
+        gap: 20px;
+        min-height: 0;
+        align-items: center;
+      }
+
+      .circle-board {
+        position: relative;
+        aspect-ratio: 1;
+        border: 3px solid var(--line-strong);
+        border-radius: 50%;
+        background: var(--paper-2);
+        overflow: hidden;
+      }
+
+      .circle-board::before,
+      .circle-board::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 100%;
+        border-top: 1px solid var(--line);
+        transform: rotate(60deg);
+      }
+
+      .circle-board::after {
+        transform: rotate(-60deg);
+      }
+
+      .circle-board h3 {
+        position: absolute;
+        left: 50%;
+        top: 45%;
+        width: 190px;
+        padding: 12px;
+        transform: translate(-50%, -50%);
+        border: 1px solid var(--line-strong);
+        background: var(--paper-2);
+        text-align: center;
+      }
+
+      .bubble {
+        position: absolute;
+        width: 43%;
+        min-height: 112px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 251, 241, 0.96);
+        font: 800 1.15rem/1.12 var(--sans);
+      }
+
+      .bubble span {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font: 700 0.98rem/1.15 var(--mono);
+      }
+
+      .bubble.one {
+        left: 29%;
+        top: 6%;
+      }
+
+      .bubble.two {
+        left: 6%;
+        bottom: 11%;
+      }
+
+      .bubble.three {
+        right: 6%;
+        bottom: 11%;
+      }
+
+      .fit {
+        display: grid;
+        place-items: center;
+      }
+
+      .story-board {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 22px;
+        min-height: 0;
+      }
+
+      .quote {
+        display: grid;
+        align-content: center;
+        padding: 42px;
+      }
+
+      .quote p {
+        font: 900 3.35rem/0.98 var(--sans);
+      }
+
+      .story-steps {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .story-step {
+        padding: 24px;
+        border: 1px solid var(--line);
+        background: var(--paper-2);
+      }
+
+      .story-step span {
+        display: block;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 1.28rem;
+        line-height: 1.18;
+      }
+
+      .canvas-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.18fr 1fr 1fr;
+        grid-template-rows: 1fr 1fr 0.62fr;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .bmc {
+        padding: 16px;
+        border: 1px solid var(--line);
+        background: var(--paper-2);
+        overflow: hidden;
+      }
+
+      .bmc h3 {
+        margin-bottom: 10px;
+        font-size: 1.22rem;
+      }
+
+      .bmc p {
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.18;
+      }
+
+      .span-2 {
+        grid-row: span 2;
+      }
+
+      .cost {
+        grid-column: 1 / 3;
+      }
+
+      .revenue {
+        grid-column: 3 / 6;
+      }
+
+      .gtm-grid {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 22px;
+        min-height: 0;
+      }
+
+      .funnel {
+        padding: 28px;
+        display: grid;
+        align-content: center;
+        gap: 18px;
+      }
+
+      .funnel-row {
+        display: grid;
+        grid-template-columns: 220px 1fr 170px;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .funnel-row b {
+        font: 900 1.55rem/1 var(--sans);
+      }
+
+      .track {
+        height: 42px;
+        border: 1px solid var(--line);
+        background: rgba(21, 32, 29, 0.06);
+      }
+
+      .track span {
+        display: block;
+        height: 100%;
+        background: var(--clay);
+        transform-origin: left;
+        animation: fill 1.2s ease-out both;
+      }
+
+      .metric {
+        color: var(--muted);
+        font: 700 1rem/1.05 var(--mono);
+        text-align: right;
+      }
+
+      .dash {
+        stroke-dasharray: 10 12;
+        animation: dash 16s linear infinite;
+      }
+
+      .flow-dot {
+        animation: travel 5s linear infinite;
+      }
+
+      .flow-dot.two {
+        animation-delay: 1.6s;
+      }
+
+      .flow-dot.three {
+        animation-delay: 3.2s;
+      }
+
+      .pulse {
+        animation: pulse 2.4s ease-in-out infinite;
+        transform-origin: center;
+        transform-box: fill-box;
+      }
+
+      @keyframes travel {
+        0% {
+          offset-distance: 0%;
+          opacity: 0;
+        }
+        8%,
+        92% {
+          opacity: 1;
+        }
+        100% {
+          offset-distance: 100%;
+          opacity: 0;
+        }
+      }
+
+      @keyframes dash {
+        to {
+          stroke-dashoffset: -320;
+        }
+      }
+
+      @keyframes fill {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.25;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.85;
+          transform: scale(1.08);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      @media (max-width: 960px) {
+        html {
+          scroll-snap-type: none;
+        }
+
+        body::before,
+        .nav {
+          display: none;
+        }
+
+        .slide {
+          width: 100%;
+          height: auto;
+          min-height: 100vh;
+          padding: 28px 18px;
+          overflow: visible;
+          border-inline: 0;
+        }
+
+        .slide::before,
+        .page-no {
+          display: none;
+        }
+
+        h1 {
+          font-size: 3.05rem;
+          overflow-wrap: anywhere;
+        }
+
+        h2 {
+          font-size: 2.35rem;
+          overflow-wrap: anywhere;
+        }
+
+        .subtitle {
+          font-size: 1.28rem;
+        }
+
+        .cover-facts span {
+          display: grid;
+          gap: 4px;
+        }
+
+        .footer {
+          flex-wrap: wrap;
+          font-size: 0.82rem;
+        }
+
+        .rail {
+          gap: 5px;
+        }
+
+        .rail span {
+          width: 28px;
+        }
+
+        .cover-layout,
+        .metric-grid,
+        .split-visual,
+        .experience-grid,
+        .vpc,
+        .story-board,
+        .gtm-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .team-strip,
+        .journey-map,
+        .mini-row,
+        .story-steps,
+        .canvas-grid {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto;
+        }
+
+        .journey-stage {
+          grid-template-rows: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .span-2,
+        .cost,
+        .revenue {
+          grid-column: auto;
+          grid-row: auto;
+        }
+
+        .vpc .fit {
+          min-height: 160px;
+        }
+
+        .circle-board {
+          max-width: 620px;
+          width: 100%;
+          margin: 0 auto;
+        }
+
+        .funnel-row {
+          grid-template-columns: 1fr;
+        }
+
+        .metric {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Slide navigation">
+      <a href="#cover" aria-label="Cover"></a>
+      <a href="#venture" aria-label="Venture"></a>
+      <a href="#journey" aria-label="Journey"></a>
+      <a href="#experience" aria-label="Experience"></a>
+      <a href="#value" aria-label="Value proposition"></a>
+      <a href="#story" aria-label="Story"></a>
+      <a href="#model" aria-label="Business model"></a>
+      <a href="#gtm" aria-label="Go to market"></a>
+    </nav>
+
+    <main class="deck">
+      <section class="slide" id="cover">
+        <p class="page-no">01 / 08</p>
+        <div class="top">
+          <p class="kicker">AEGAS / ENT242 Midterm</p>
+          <h1>AI-assisted grading with instructor control.</h1>
+          <p class="subtitle">
+            A university-ready platform for exam grading, CLO analytics, LMS
+            deployment, and structured appeals.
+          </p>
+        </div>
+
+        <div class="cover-layout">
+          <aside class="cover-card panel">
+            <div class="mark">AEGAS</div>
+            <div class="cover-facts">
+              <span><b>Course</b> Entrepreneurship</span>
+              <span><b>Code</b> ENT242</span>
+              <span><b>Instructor</b> Dr. John</span>
+              <span><b>Format</b> Academic pitch</span>
+            </div>
+          </aside>
+
+          <section class="system-map panel">
+            <svg
+              viewBox="0 0 1040 560"
+              role="img"
+              aria-label="AEGAS assessment lifecycle"
+            >
+              <defs>
+                <marker
+                  id="arrow"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="8"
+                  markerHeight="8"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M0 0 L10 5 L0 10Z" fill="#167055" />
+                </marker>
+                <path
+                  id="lifePath"
+                  d="M105 280 C195 100 330 100 420 280 S650 460 760 280 S910 105 965 270"
+                />
+              </defs>
+              <rect
+                x="54"
+                y="210"
+                width="150"
+                height="140"
+                fill="#fffbf1"
+                stroke="#15201d"
+                stroke-width="2"
+              />
+              <rect
+                x="312"
+                y="76"
+                width="176"
+                height="126"
+                fill="#e5f2e9"
+                stroke="#167055"
+                stroke-width="2"
+              />
+              <rect
+                x="430"
+                y="352"
+                width="182"
+                height="126"
+                fill="#f8e8dd"
+                stroke="#b95d35"
+                stroke-width="2"
+              />
+              <rect
+                x="726"
+                y="205"
+                width="178"
+                height="138"
+                fill="#eee9f4"
+                stroke="#675384"
+                stroke-width="2"
+              />
+              <rect
+                x="858"
+                y="86"
+                width="128"
+                height="92"
+                fill="#faefd4"
+                stroke="#c99024"
+                stroke-width="2"
+              />
+              <g
+                font-family="Fira Sans"
+                font-weight="900"
+                font-size="26"
+                fill="#15201d"
+                text-anchor="middle"
+              >
+                <text x="129" y="274">Exam</text>
+                <text x="129" y="304">PDF</text>
+                <text x="400" y="133">HITL</text>
+                <text x="400" y="163">Gate</text>
+                <text x="521" y="410">AI</text>
+                <text x="521" y="440">Grading</text>
+                <text x="815" y="264">Reports</text>
+                <text x="815" y="294">Appeals</text>
+                <text x="922" y="142">LMS</text>
+              </g>
+              <g
+                font-family="Fira Code"
+                font-weight="700"
+                font-size="15"
+                fill="#52605b"
+                text-anchor="middle"
+              >
+                <text x="129" y="326">ingest</text>
+                <text x="400" y="184">verify</text>
+                <text x="521" y="462">reconcile</text>
+                <text x="815" y="319">evidence</text>
+                <text x="922" y="162">sync</text>
+              </g>
+              <use
+                href="#lifePath"
+                fill="none"
+                stroke="#167055"
+                stroke-width="5"
+                marker-end="url(#arrow)"
+                class="dash"
+              />
+              <circle
+                r="12"
+                fill="#b95d35"
+                class="flow-dot"
+                style="
+                  offset-path: path(
+                    &quot;M105 280 C195 100 330 100 420 280 S650 460 760 280 S910 105 965 270&quot;
+                  );
+                "
+              />
+              <circle
+                r="12"
+                fill="#316f88"
+                class="flow-dot two"
+                style="
+                  offset-path: path(
+                    &quot;M105 280 C195 100 330 100 420 280 S650 460 760 280 S910 105 965 270&quot;
+                  );
+                "
+              />
+              <circle
+                r="12"
+                fill="#675384"
+                class="flow-dot three"
+                style="
+                  offset-path: path(
+                    &quot;M105 280 C195 100 330 100 420 280 S650 460 760 280 S910 105 965 270&quot;
+                  );
+                "
+              />
+              <circle
+                cx="400"
+                cy="139"
+                r="70"
+                fill="none"
+                stroke="#167055"
+                stroke-width="2"
+                class="pulse"
+              />
+              <circle
+                cx="521"
+                cy="416"
+                r="76"
+                fill="none"
+                stroke="#b95d35"
+                stroke-width="2"
+                class="pulse"
+              />
+              <circle
+                cx="815"
+                cy="273"
+                r="78"
+                fill="none"
+                stroke="#675384"
+                stroke-width="2"
+                class="pulse"
+              />
+            </svg>
+            <div class="team-strip" aria-label="Team roles">
+              <div>CEO<span>Tahamid</span></div>
+              <div>CTO<span>Rufaid</span></div>
+              <div>CPO<span>Noraan</span></div>
+              <div>CFO<span>Daniel</span></div>
+              <div>COO<span>Abc</span></div>
+              <div>Growth<span>Paul</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="footer">
+          <span>Instructor-controlled assessment infrastructure</span>
+          <div class="rail">
+            <span class="active"></span><span></span><span></span><span></span
+            ><span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="venture">
+        <p class="page-no">02 / 08</p>
+        <div class="top">
+          <p class="kicker">Venture Summary</p>
+          <h2>
+            The product turns grading pressure into verified assessment
+            evidence.
+          </h2>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card panel">
+            <strong>01</strong>
+            <h3>Manual overload</h3>
+            <p>
+              Large classes push grading, CLO reporting, and appeals into
+              disconnected work.
+            </p>
+          </article>
+          <div class="center-figure panel">
+            <svg
+              viewBox="0 0 560 560"
+              role="img"
+              aria-label="Problem solution trust triangle"
+            >
+              <polygon
+                points="280,58 504,448 56,448"
+                fill="#fffbf1"
+                stroke="#15201d"
+                stroke-width="3"
+              />
+              <path
+                d="M280 58 L280 448 M56 448 L504 448"
+                stroke="#d5c9b4"
+                stroke-width="2"
+              />
+              <circle
+                cx="280"
+                cy="58"
+                r="76"
+                fill="#f5e2e3"
+                stroke="#a9383f"
+                stroke-width="3"
+              />
+              <circle
+                cx="56"
+                cy="448"
+                r="76"
+                fill="#e5f2e9"
+                stroke="#167055"
+                stroke-width="3"
+              />
+              <circle
+                cx="504"
+                cy="448"
+                r="76"
+                fill="#e4eff3"
+                stroke="#316f88"
+                stroke-width="3"
+              />
+              <circle
+                cx="280"
+                cy="320"
+                r="94"
+                fill="#fffbf1"
+                stroke="#15201d"
+                stroke-width="3"
+              />
+              <g
+                font-family="Fira Sans"
+                font-weight="900"
+                font-size="27"
+                fill="#15201d"
+                text-anchor="middle"
+              >
+                <text x="280" y="66">Risk</text>
+                <text x="56" y="456">Control</text>
+                <text x="504" y="456">Evidence</text>
+                <text x="280" y="312">AEGAS</text>
+                <text x="280" y="345">fit</text>
+              </g>
+            </svg>
+          </div>
+          <article class="metric-card panel">
+            <strong>02</strong>
+            <h3>Human-in-the-loop</h3>
+            <p>
+              Every important grade decision remains reviewable, reversible, and
+              auditable.
+            </p>
+          </article>
+        </div>
+
+        <div class="footer">
+          <span
+            >Buyer: institution. Daily user: instructor. Beneficiary:
+            student.</span
+          >
+          <div class="rail">
+            <span></span><span class="active"></span><span></span><span></span
+            ><span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="journey">
+        <p class="page-no">03 / 08</p>
+        <div class="top">
+          <p class="kicker">Customer Journey</p>
+          <h2>
+            Trust builds when the instructor sees control before automation.
+          </h2>
+        </div>
+
+        <div class="journey-map">
+          <article class="journey-stage" data-step="1">
+            <h3>Awareness</h3>
+            <p>Department demo, faculty referral, academic event.</p>
+            <div class="emotion">curious</div>
+          </article>
+          <article class="journey-stage" data-step="2">
+            <h3>Evaluate</h3>
+            <p>Accuracy, privacy, fairness, and LMS fit.</p>
+            <div class="emotion">cautious</div>
+          </article>
+          <article class="journey-stage" data-step="3">
+            <h3>Pilot</h3>
+            <p>One course, one exam, visible verification gates.</p>
+            <div class="emotion">learning</div>
+          </article>
+          <article class="journey-stage" data-step="4">
+            <h3>Operate</h3>
+            <p>Grade, review, publish, handle appeals.</p>
+            <div class="emotion">confident</div>
+          </article>
+          <article class="journey-stage" data-step="5">
+            <h3>Advocate</h3>
+            <p>Time saved, CLO proof, cleaner records.</p>
+            <div class="emotion">proof-led</div>
+          </article>
+        </div>
+
+        <div class="footer">
+          <span>Journey canvas restructured as an adoption path</span>
+          <div class="rail">
+            <span></span><span></span><span class="active"></span><span></span
+            ><span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="experience">
+        <p class="page-no">04 / 08</p>
+        <div class="top">
+          <p class="kicker">Desired Experience</p>
+          <h2>
+            Fast for instructors, transparent for students, usable for
+            accreditation.
+          </h2>
+        </div>
+
+        <div class="experience-grid">
+          <section class="experience-flow panel">
+            <svg
+              viewBox="0 0 760 520"
+              role="img"
+              aria-label="Desired experience flow"
+            >
+              <defs>
+                <marker
+                  id="arrowGreen"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="8"
+                  markerHeight="8"
+                  orient="auto"
+                >
+                  <path d="M0 0 L10 5 L0 10Z" fill="#167055" />
+                </marker>
+                <path
+                  id="expPath"
+                  d="M92 262 H232 C292 262 292 130 352 130 H510 C580 130 580 390 650 390"
+                />
+              </defs>
+              <path
+                d="M92 262 H232 C292 262 292 130 352 130 H510 C580 130 580 390 650 390"
+                fill="none"
+                stroke="#167055"
+                stroke-width="5"
+                marker-end="url(#arrowGreen)"
+                class="dash"
+              />
+              <g fill="#fffbf1" stroke="#15201d" stroke-width="2">
+                <rect x="36" y="204" width="112" height="116" />
+                <rect x="202" y="204" width="112" height="116" />
+                <rect x="342" y="72" width="132" height="116" />
+                <rect x="500" y="72" width="132" height="116" />
+                <rect x="594" y="332" width="132" height="116" />
+              </g>
+              <g
+                font-family="Fira Sans"
+                font-weight="900"
+                font-size="23"
+                fill="#15201d"
+                text-anchor="middle"
+              >
+                <text x="92" y="264">Demo</text>
+                <text x="258" y="264">Setup</text>
+                <text x="408" y="132">Grade</text>
+                <text x="566" y="132">Appeal</text>
+                <text x="660" y="392">Report</text>
+              </g>
+              <circle
+                r="11"
+                fill="#b95d35"
+                class="flow-dot"
+                style="
+                  offset-path: path(
+                    &quot;M92 262 H232 C292 262 292 130 352 130 H510 C580 130 580 390 650 390&quot;
+                  );
+                "
+              />
+              <circle
+                r="11"
+                fill="#316f88"
+                class="flow-dot two"
+                style="
+                  offset-path: path(
+                    &quot;M92 262 H232 C292 262 292 130 352 130 H510 C580 130 580 390 650 390&quot;
+                  );
+                "
+              />
+              <circle
+                r="11"
+                fill="#675384"
+                class="flow-dot three"
+                style="
+                  offset-path: path(
+                    &quot;M92 262 H232 C292 262 292 130 352 130 H510 C580 130 580 390 650 390&quot;
+                  );
+                "
+              />
+            </svg>
+          </section>
+          <div class="stack-list">
+            <article class="strip-card">
+              <h3>Instructor sees</h3>
+              <p>Rubric approval, confidence flags, review queue.</p>
+            </article>
+            <article class="strip-card clay">
+              <h3>Student sees</h3>
+              <p>Feedback, marks, appeal status, final decision.</p>
+            </article>
+            <article class="strip-card blue">
+              <h3>Institution sees</h3>
+              <p>CLO attainment, audit trail, exportable reports.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span
+            >Experience principle: visible control points reduce AI
+            anxiety</span
+          >
+          <div class="rail">
+            <span></span><span></span><span></span><span class="active"></span
+            ><span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="value">
+        <p class="page-no">05 / 08</p>
+        <div class="top">
+          <p class="kicker">Value Proposition</p>
+          <h2>
+            AEGAS fits the job: grade accurately, prove outcomes, handle
+            appeals.
+          </h2>
+        </div>
+
+        <div class="vpc">
+          <div class="circle-board" aria-label="Value map">
+            <h3>Value Map</h3>
+            <div class="bubble one">Services<span>AI grading + CLO</span></div>
+            <div class="bubble two">
+              Relievers<span>HITL + audit trail</span>
+            </div>
+            <div class="bubble three">Gains<span>speed + evidence</span></div>
+          </div>
+          <div class="fit">
+            <svg viewBox="0 0 210 520" role="img" aria-label="Fit connection">
+              <defs>
+                <path
+                  id="fitPath"
+                  d="M35 260 C88 110 122 110 175 260 C122 410 88 410 35 260"
+                />
+              </defs>
+              <use
+                href="#fitPath"
+                fill="none"
+                stroke="#167055"
+                stroke-width="6"
+                class="dash"
+              />
+              <circle
+                r="11"
+                fill="#b95d35"
+                class="flow-dot"
+                style="
+                  offset-path: path(
+                    &quot;M35 260 C88 110 122 110 175 260 C122 410 88 410 35 260&quot;
+                  );
+                "
+              />
+              <text
+                x="105"
+                y="252"
+                text-anchor="middle"
+                font-family="Fira Sans"
+                font-size="38"
+                font-weight="900"
+                fill="#15201d"
+              >
+                FIT
+              </text>
+              <text
+                x="105"
+                y="288"
+                text-anchor="middle"
+                font-family="Fira Code"
+                font-size="15"
+                font-weight="700"
+                fill="#52605b"
+              >
+                control + proof
+              </text>
+            </svg>
+          </div>
+          <div class="circle-board" aria-label="Customer profile">
+            <h3>Customer Profile</h3>
+            <div class="bubble one">Jobs<span>grade + verify</span></div>
+            <div class="bubble two">Pains<span>time + errors</span></div>
+            <div class="bubble three">Gains<span>trust + reports</span></div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span
+            >Direct match: each pain reliever maps to an instructor risk
+            point</span
+          >
+          <div class="rail">
+            <span></span><span></span><span></span><span></span
+            ><span class="active"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="story">
+        <p class="page-no">06 / 08</p>
+        <div class="top">
+          <p class="kicker">Brand Story</p>
+          <h2>
+            The story is not AI replacing instructors. It is accountable
+            assessment at scale.
+          </h2>
+        </div>
+
+        <div class="story-board">
+          <section class="quote panel">
+            <p>
+              Every grade should be fast enough for scale and traceable enough
+              for trust.
+            </p>
+          </section>
+          <section class="story-steps">
+            <article class="story-step">
+              <h3>Hero</h3>
+              <span>Instructor protecting fairness.</span>
+            </article>
+            <article class="story-step">
+              <h3>Conflict</h3>
+              <span>Manual work fragments evidence.</span>
+            </article>
+            <article class="story-step">
+              <h3>Guide</h3>
+              <span>AEGAS adds controlled automation.</span>
+            </article>
+            <article class="story-step">
+              <h3>Proof</h3>
+              <span>Splits, rubrics, matching, appeals.</span>
+            </article>
+            <article class="story-step">
+              <h3>Shift</h3>
+              <span>Deadline pressure becomes reusable records.</span>
+            </article>
+            <article class="story-step">
+              <h3>Promise</h3>
+              <span>Institution-ready AI governance.</span>
+            </article>
+          </section>
+        </div>
+
+        <div class="footer">
+          <span>Brand promise: speed with accountable human oversight</span>
+          <div class="rail">
+            <span class="active"></span><span class="active"></span
+            ><span class="active"></span><span></span><span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="model">
+        <p class="page-no">07 / 08</p>
+        <div class="top">
+          <p class="kicker">Business Model Canvas</p>
+          <h2>
+            A university SaaS model built around trust, integration, and
+            reporting.
+          </h2>
+        </div>
+
+        <div class="canvas-grid">
+          <section class="bmc span-2">
+            <h3>Partners</h3>
+            <p>Universities, LMS providers, AWS, accreditation bodies.</p>
+          </section>
+          <section class="bmc">
+            <h3>Activities</h3>
+            <p>Grade, analyze CLOs, manage appeals, train instructors.</p>
+          </section>
+          <section class="bmc span-2" style="background: var(--green-soft)">
+            <h3>Value</h3>
+            <p>
+              Faster grading, human verification, CLO reports, audit trails.
+            </p>
+          </section>
+          <section class="bmc">
+            <h3>Relationships</h3>
+            <p>Onboarding, workshops, exam-window support.</p>
+          </section>
+          <section class="bmc span-2">
+            <h3>Segments</h3>
+            <p>Universities, large courses, coordinators, students.</p>
+          </section>
+          <section class="bmc">
+            <h3>Resources</h3>
+            <p>AI engine, secure cloud, education expertise, LTI.</p>
+          </section>
+          <section class="bmc">
+            <h3>Channels</h3>
+            <p>Direct sales, pilots, conferences, LMS marketplaces.</p>
+          </section>
+          <section class="bmc cost">
+            <h3>Costs</h3>
+            <p>Inference, cloud processing, support, security, onboarding.</p>
+          </section>
+          <section class="bmc revenue">
+            <h3>Revenue</h3>
+            <p>
+              Institutional subscriptions, implementation, premium analytics,
+              support packages.
+            </p>
+          </section>
+        </div>
+
+        <div class="footer">
+          <span
+            >Canvas corrected and condensed for presentation readability</span
+          >
+          <div class="rail">
+            <span></span><span class="active"></span><span class="active"></span
+            ><span class="active"></span><span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="gtm">
+        <p class="page-no">08 / 08</p>
+        <div class="top">
+          <p class="kicker">Go To Market</p>
+          <h2>Prove trust in one course, then expand through departments.</h2>
+        </div>
+
+        <div class="gtm-grid">
+          <section class="funnel panel" aria-label="Go-to-market funnel">
+            <div class="funnel-row">
+              <b>Awareness</b>
+              <div class="track"><span style="width: 92%"></span></div>
+              <span class="metric">events + referrals</span>
+            </div>
+            <div class="funnel-row">
+              <b>Trust demo</b>
+              <div class="track">
+                <span style="width: 78%; background: var(--green)"></span>
+              </div>
+              <span class="metric">HITL proof</span>
+            </div>
+            <div class="funnel-row">
+              <b>Pilot</b>
+              <div class="track">
+                <span style="width: 62%; background: var(--blue)"></span>
+              </div>
+              <span class="metric">one course</span>
+            </div>
+            <div class="funnel-row">
+              <b>Department</b>
+              <div class="track">
+                <span style="width: 48%; background: var(--plum)"></span>
+              </div>
+              <span class="metric">CLO proof</span>
+            </div>
+            <div class="funnel-row">
+              <b>Institution</b>
+              <div class="track">
+                <span style="width: 36%; background: var(--amber)"></span>
+              </div>
+              <span class="metric">SaaS contract</span>
+            </div>
+          </section>
+
+          <div class="stack-list">
+            <article class="strip-card">
+              <h3>Compete against</h3>
+              <p>
+                Gradescope, LMS gradebooks, spreadsheets, generic LLM tools.
+              </p>
+            </article>
+            <article class="strip-card clay">
+              <h3>Differentiate with</h3>
+              <p>PDF ingestion + AI grading + CLO analytics + appeals + LMS.</p>
+            </article>
+            <article class="strip-card blue">
+              <h3>Win through</h3>
+              <p>
+                Pilot evidence, faculty referrals, training, support during exam
+                windows.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span
+            >Next action: replace role placeholders with final student
+            names</span
+          >
+          <div class="rail">
+            <span></span><span></span><span class="active"></span
+            ><span class="active"></span><span class="active"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      const navLinks = [...document.querySelectorAll(".nav a")];
+
+      const setCurrent = (id) => {
+        navLinks.forEach((link) => {
+          link.classList.toggle(
+            "current",
+            link.getAttribute("href") === `#${id}`,
+          );
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+          if (visible) setCurrent(visible.target.id);
+        },
+        { threshold: [0.45, 0.7] },
+      );
+
+      slides.forEach((slide) => observer.observe(slide));
+      setCurrent(slides[0].id);
+
+      window.addEventListener("keydown", (event) => {
+        if (
+          !["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(
+            event.key,
+          )
+        )
+          return;
+
+        const activeId = navLinks
+          .find((link) => link.classList.contains("current"))
+          ?.hash.slice(1);
+        const index = Math.max(
+          0,
+          slides.findIndex((slide) => slide.id === activeId),
+        );
+        const nextIndex =
+          event.key === "ArrowDown" || event.key === "ArrowRight"
+            ? index + 1
+            : index - 1;
+        const next =
+          slides[Math.max(0, Math.min(slides.length - 1, nextIndex))];
+
+        next.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    </script>
+  </body>
+</html>
